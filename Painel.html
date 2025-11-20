@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Painel do Administrador</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f0f2f5;
+        margin: 0;
+        padding: 40px;
+      }
+
+      .container {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #ccc;
+        max-width: 900px;
+        margin: auto;
+      }
+
+      h2 {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .registro {
+        padding: 15px;
+        border-left: 4px solid #007bff;
+        background-color: #f9f9f9;
+        margin-bottom: 15px;
+      }
+
+      .registro h3 {
+        margin: 0 0 10px;
+      }
+
+      .registro p {
+        margin: 5px 0;
+      }
+
+      #senhaContainer {
+        text-align: center;
+      }
+
+      input[type="password"] {
+        padding: 10px;
+        width: 300px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+      }
+
+      button {
+        padding: 10px;
+        margin-top: 10px;
+        background-color: #007bff;
+        color: white;
+        font-weight: bold;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background-color: #0056b3;
+      }
+
+      #painel {
+        display: none;
+      }
+
+      .nenhum {
+        color: gray;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div id="senhaContainer">
+        <h2>🔐 Acesso ao Painel de Administração</h2>
+        <input
+          type="password"
+          id="senha"
+          placeholder="Digite a senha de administrador"
+        />
+        <br />
+        <button onclick="verificarSenha()">Entrar</button>
+        <p id="erroSenha" style="color: red"></p>
+      </div>
+
+      <div id="painel">
+        <h2>📋 Consultas Agendadas</h2>
+        <div id="consultasContainer"></div>
+
+        <h2>🩺 Diagnósticos e Receitas</h2>
+        <div id="diagnosticosContainer"></div>
+      </div>
+    </div>
+
+    <script>
+      function verificarSenha() {
+        const senha = document.getElementById("senha").value;
+        const senhaCorreta = "admin123"; // Troque por outra se quiser
+
+        if (senha === senhaCorreta) {
+          document.getElementById("senhaContainer").style.display = "none";
+          document.getElementById("painel").style.display = "block";
+          carregarDados();
+        } else {
+          document.getElementById("erroSenha").textContent = "Senha incorreta.";
+        }
+      }
+
+      function carregarDados() {
+        const consultas = JSON.parse(localStorage.getItem("consultas")) || [];
+        const diagnosticos =
+          JSON.parse(localStorage.getItem("diagnosticos")) || [];
+
+        const cDiv = document.getElementById("consultasContainer");
+        const dDiv = document.getElementById("diagnosticosContainer");
+
+        if (consultas.length === 0) {
+          cDiv.innerHTML = <p class="nenhum">Nenhuma consulta agendada.</p>;
+        } else {
+          cDiv.innerHTML = consultas
+            .map(
+              (c) => `
+          <div class="registro">
+            <h3>${c.data} às ${c.hora}</h3>
+            <p><strong>Paciente:</strong> ${c.paciente}</p>
+            <p><strong>Médico:</strong> ${c.medico}</p>
+          </div>
+        `
+            )
+            .join("");
+        }
+
+        if (diagnosticos.length === 0) {
+          dDiv.innerHTML = <p class="nenhum">Nenhum diagnóstico registrado.</p>;
+        } else {
+          dDiv.innerHTML = diagnosticos
+            .map(
+              (d) => `
+          <div class="registro">
+            <h3>${d.data}</h3>
+            <p><strong>Paciente:</strong> ${d.paciente}</p>
+            <p><strong>Diagnóstico:</strong> ${d.diagnostico}</p>
+            <p><strong>Receita:</strong> ${d.receita}</p>
+          </div>
+        `
+            )
+            .join("");
+        }
+      }
+    </script>
+  </body>
+</html>

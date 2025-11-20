@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Dashboard - Funcionário</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f4f4;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0;
+      }
+
+      .dashboard-container {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #ccc;
+        width: 90%;
+        max-width: 500px;
+      }
+
+      h1 {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .resumo {
+        background: #f9f9f9;
+        padding: 10px;
+        margin-bottom: 15px;
+        border-left: 4px solid #007bff;
+        border-radius: 5px;
+      }
+
+      button {
+        width: 100%;
+        padding: 10px;
+        margin: 10px 0;
+        border: none;
+        border-radius: 5px;
+        background: #007bff;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #0056b3;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <h1 id="titulo"></h1>
+      <div class="resumo" id="painelResumo"></div>
+      <button onclick="window.location.href='Cadastro.html'">
+        Cadastrar Médico
+      </button>
+      <button onclick="window.location.href='pendentes.html'">
+        Consultar Pendências
+      </button>
+      <button onclick="window.location.href='Historico.html'">
+        Ver Histórico de Pacientes
+      </button>
+      <button onclick="logout()">Sair</button>
+    </div>
+
+    <script>
+      const usuario = JSON.parse(localStorage.getItem("usuarioLogado"));
+      if (!usuario || usuario.tipo !== "funcionario") {
+        alert("Acesso restrito. Faça login como funcionário.");
+        window.location.href = "Login.html";
+      }
+
+      document.getElementById(
+        "titulo"
+      ).textContent = `Bem-vindo, ${usuario.nome}`;
+
+      const consultas = JSON.parse(localStorage.getItem("consultas")) || [];
+      const pendentes = consultas.filter((c) => c.status === "pendente").length;
+      const confirmadas = consultas.filter(
+        (c) => c.status === "confirmado"
+      ).length;
+      const recusadas = consultas.filter((c) => c.status === "recusado").length;
+
+      document.getElementById("painelResumo").innerHTML = `
+      <p><strong>📌 Pendentes:</strong> ${pendentes}</p>
+      <p><strong>✅ Confirmadas:</strong> ${confirmadas}</p>
+      <p><strong>❌ Recusadas:</strong> ${recusadas}</p>
+    `;
+
+      function logout() {
+        localStorage.removeItem("usuarioLogado");
+        window.location.href = "Login.html";
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Histórico do Paciente</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        padding: 40px;
+      }
+
+      .container {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #ccc;
+        max-width: 800px;
+        margin: auto;
+      }
+
+      h2 {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      input,
+      button {
+        width: 100%;
+        padding: 10px;
+        margin-top: 10px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+      }
+
+      button {
+        background-color: #007bff;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background-color: #0056b3;
+      }
+
+      .registro {
+        margin-top: 20px;
+        padding: 15px;
+        border-left: 4px solid #007bff;
+        background-color: #f9f9f9;
+      }
+
+      .registro h4 {
+        margin: 0 0 10px;
+      }
+
+      .registro p {
+        margin: 5px 0;
+      }
+
+      .nenhum {
+        text-align: center;
+        color: gray;
+        margin-top: 20px;
+      }
+
+      #campoBusca {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>Histórico do Paciente</h2>
+
+      <div id="campoBusca">
+        <input
+          type="text"
+          id="nomePaciente"
+          placeholder="Digite o nome do paciente"
+        />
+        <button onclick="mostrarHistorico()">Ver Histórico</button>
+      </div>
+
+      <div id="resultado"></div>
+    </div>
+
+    <script>
+      const usuario = JSON.parse(localStorage.getItem("usuarioLogado"));
+      if (!usuario) {
+        alert("Você precisa estar logado para acessar esta página.");
+        window.location.href = "Login.html";
+      }
+
+      const consultas = JSON.parse(localStorage.getItem("consultas")) || [];
+      const diagnosticos =
+        JSON.parse(localStorage.getItem("diagnosticos")) || [];
+
+      const resultado = document.getElementById("resultado");
+      const campoBusca = document.getElementById("campoBusca");
+
+      if (usuario.tipo === "paciente") {
+        campoBusca.style.display = "none";
+        mostrarHistoricoPaciente(usuario.nome);
+      } else {
+        campoBusca.style.display = "block";
+      }
+
+      function mostrarHistorico() {
+        const nome = document.getElementById("nomePaciente").value.trim();
+        if (!nome) {
+          alert("Por favor, insira o nome do paciente.");
+          return;
+        }
+        mostrarHistoricoPaciente(nome);
+      }
+
+      function mostrarHistoricoPaciente(nome) {
+        resultado.innerHTML = "";
+
+        const nomeLower = nome.toLowerCase();
+
+        const consultasPaciente = consultas.filter(
+          (c) => c.paciente.toLowerCase() === nomeLower
+        );
+        const diagnosticosPaciente = diagnosticos.filter(
+          (d) => d.paciente.toLowerCase() === nomeLower
+        );
+
+        if (
+          consultasPaciente.length === 0 &&
+          diagnosticosPaciente.length === 0
+        ) {
+          resultado.innerHTML = `<p class="nenhum">Nenhum registro encontrado para "${nome}".</p>`;
+          return;
+        }
+
+        if (consultasPaciente.length > 0) {
+          resultado.innerHTML += `<h3>📅 Consultas Agendadas</h3>`;
+          consultasPaciente.forEach((c) => {
+            resultado.innerHTML += `
+            <div class="registro">
+              <h4>${c.data} às ${c.hora}</h4>
+              <p><strong>Médico:</strong> ${c.medico}</p>
+              <p><strong>Status:</strong> ${c.status}</p>
+            </div>
+          `;
+          });
+        }
+
+        if (diagnosticosPaciente.length > 0) {
+          resultado.innerHTML += `<h3>🩺 Diagnósticos e Receitas</h3>`;
+          diagnosticosPaciente.forEach((d) => {
+            resultado.innerHTML += `
+            <div class="registro">
+              <h4>${d.data}</h4>
+              <p><strong>Médico:</strong> ${d.medico}</p>
+              <p><strong>Diagnóstico:</strong> ${d.diagnostico}</p>
+              <p><strong>Receita:</strong> ${d.receita}</p>
+            </div>
+          `;
+          });
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Criar Conta (Paciente)</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f0f2f5;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+
+      .cadastro-container {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #ccc;
+        width: 90%;
+        max-width: 400px;
+      }
+
+      h2 {
+        text-align: center;
+      }
+
+      input,
+      button {
+        width: 100%;
+        margin: 10px 0;
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+      }
+
+      button {
+        background: #28a745;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #218838;
+      }
+
+      .mensagem {
+        text-align: center;
+        color: green;
+      }
+
+      .link {
+        text-align: center;
+        margin-top: 10px;
+      }
+
+      .link a {
+        color: #007bff;
+        text-decoration: none;
+      }
+
+      .link a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cadastro-container">
+      <h2>Criar Conta de Paciente</h2>
+      <form id="formCadastro">
+        <input type="text" id="nome" placeholder="Nome de Usuário" required />
+        <input type="password" id="senha" placeholder="Senha" required />
+        <button type="submit">Cadastrar</button>
+        <p class="mensagem" id="mensagem"></p>
+      </form>
+      <div class="link">
+        <a href="Login.html">Voltar ao Login</a>
+      </div>
+    </div>
+
+    <script>
+      document
+        .getElementById("formCadastro")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          const nome = document.getElementById("nome").value.trim();
+          const senha = document.getElementById("senha").value;
+
+          if (!nome || !senha) return;
+
+          const usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+
+          // Evita duplicação de nome de usuário
+          const existe = usuarios.find((u) => u.nome === nome);
+          if (existe) {
+            document.getElementById("mensagem").style.color = "red";
+            document.getElementById("mensagem").textContent =
+              "Esse nome de usuário já existe.";
+            return;
+          }
+
+          usuarios.push({ nome, senha, tipo: "paciente" });
+          localStorage.setItem("usuarios", JSON.stringify(usuarios));
+
+          document.getElementById("mensagem").style.color = "green";
+          document.getElementById("mensagem").textContent =
+            "Conta criada com sucesso!";
+          document.getElementById("formCadastro").reset();
+        });
+    </script>
+  </body>
+</html>

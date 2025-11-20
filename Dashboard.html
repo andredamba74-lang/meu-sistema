@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Dashboard - Sistema Hospitalar</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+
+      .dashboard-container {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #ccc;
+        width: 90%;
+        max-width: 600px;
+      }
+
+      h1 {
+        margin-bottom: 20px;
+        text-align: center;
+      }
+
+      button {
+        width: 100%;
+        padding: 10px;
+        margin: 10px 0;
+        border: none;
+        border-radius: 5px;
+        background-color: #007bff;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background-color: #0056b3;
+      }
+
+      #acoesContainer p {
+        text-align: center;
+        color: red;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <h1 id="tituloDashboard">Bem-vindo!</h1>
+      <div id="acoesContainer"></div>
+      <button onclick="logout()">Sair</button>
+    </div>
+
+    <script>
+      const usuario = JSON.parse(localStorage.getItem("usuarioLogado"));
+      const titulo = document.getElementById("tituloDashboard");
+      const container = document.getElementById("acoesContainer");
+
+      if (!usuario) {
+        titulo.textContent = "Acesso negado!";
+        container.innerHTML = "<p>Você precisa fazer login primeiro.</p>";
+        setTimeout(() => (window.location.href = "Login.html"), 2000);
+      } else if (usuario.tipo === "admin") {
+        alert("Acesso restrito. Admin deve usar o painel exclusivo.");
+        window.location.href = "Historico.html";
+      } else {
+        titulo.textContent = `Bem-vindo, ${usuario.nome} (${usuario.tipo})`;
+
+        let acoesHTML = "";
+
+        if (usuario.tipo === "paciente") {
+          acoesHTML = `
+          <button onclick="window.location.href='Agendamento.html'">Agendar Consulta</button>
+          <button onclick="window.location.href='Historico.html'">Ver Histórico</button>
+        `;
+        } else if (usuario.tipo === "medico") {
+          acoesHTML = `
+          <button onclick="window.location.href='Dashboard.html'">Responder Solicitações</button>
+          <button onclick="window.location.href='Registro.html'">Registrar Diagnóstico</button>
+        `;
+        } else if (usuario.tipo === "funcionario") {
+          acoesHTML = `
+          <button onclick="window.location.href='Cadastro.html'">Cadastrar Médico</button>
+          <button onclick="window.location.href='Dashboard.html'">Consultar Pendências</button>
+          <button onclick="window.location.href='Historico.html'">Ver Histórico de Pacientes</button>
+        `;
+        }
+
+        container.innerHTML = acoesHTML;
+      }
+
+      function logout() {
+        localStorage.removeItem("usuarioLogado");
+        window.location.href = "Login.html";
+      }
+    </script>
+  </body>
+</html>

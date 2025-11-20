@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Registrar Diagnóstico</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f4f4;
+        padding: 30px;
+      }
+
+      .container {
+        background: white;
+        padding: 25px;
+        max-width: 600px;
+        margin: auto;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #ccc;
+      }
+
+      h2 {
+        text-align: center;
+      }
+
+      select,
+      textarea,
+      button {
+        width: 100%;
+        margin-top: 10px;
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+      }
+
+      textarea {
+        resize: vertical;
+      }
+
+      button {
+        font-weight: bold;
+        border: none;
+        cursor: pointer;
+      }
+
+      #salvar {
+        background-color: #28a745;
+        color: white;
+      }
+
+      #salvar:hover {
+        background-color: #218838;
+      }
+
+      #btnPDF {
+        background-color: #dc3545;
+        color: white;
+        display: none;
+      }
+
+      #btnPDF:hover {
+        background-color: #bb2d3b;
+      }
+
+      .mensagem {
+        margin-top: 10px;
+        text-align: center;
+        color: green;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>Registrar Diagnóstico</h2>
+      <form id="formDiagnostico">
+        <label for="paciente">Selecione o Paciente</label>
+        <select id="paciente" required>
+          <option value="">-- Selecione --</option>
+        </select>
+
+        <textarea
+          id="diagnostico"
+          placeholder="Diagnóstico"
+          required
+        ></textarea>
+        <textarea id="receita" placeholder="Receita Médica" required></textarea>
+
+        <button type="submit" id="salvar">Salvar Diagnóstico</button>
+        <button type="button" id="btnPDF">Gerar PDF da Receita</button>
+
+        <p class="mensagem" id="mensagem"></p>
+      </form>
+    </div>
+
+    <script>
+      const usuario = JSON.parse(localStorage.getItem("usuarioLogado"));
+      if (!usuario || usuario.tipo !== "medico") {
+        alert("Acesso restrito. Apenas médicos.");
+        window.location.href = "Login.html";
+      }
+
+      const consultas = JSON.parse(localStorage.getItem("consultas")) || [];
+      const selectPaciente = document.getElementById("paciente");
+
+      const pacientesConfirmados = consultas
+        .filter((c) => c.status === "confirmado" && c.medico === usuario.nome)
+        .map((c) => c.paciente);
+
+      const pacientesUnicos = [...new Set(pacientesConfirmados)];
+
+      if (pacientesUnicos.length === 0) {
+        selectPaciente.innerHTML = `<option>Nenhum paciente disponível</option>`;
+      } else {
+        pacientesUnicos.forEach((nome) => {
+          const option = document.createElement("option");
+          option.value = nome;
+          option.textContent = nome;
+          selectPaciente.appendChild(option);
+        });
+      }
+
+      let ultimaReceita = null;
+
+      document
+        .getElementById("formDiagnostico")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          const novo = {
+            paciente: selectPaciente.value,
+            diagnostico: document.getElementById("diagnostico").value.trim(),
+            receita: document.getElementById("receita").value.trim(),
+            medico: usuario.nome,
+            data: new Date().toLocaleString(),
+          };
+
+          const registros =
+            JSON.parse(localStorage.getItem("diagnosticos")) || [];
+          registros.push(novo);
+          localStorage.setItem("diagnosticos", JSON.stringify(registros));
+
+          ultimaReceita = novo;
+          document.getElementById("mensagem").textContent =
+            "✅ Diagnóstico registrado com sucesso!";
+          document.getElementById("btnPDF").style.display = "inline-block";
+          this.reset();
+        });
+
+      document.getElementById("btnPDF").addEventListener("click", () => {
+        if (!ultimaReceita) return alert("Nenhum diagnóstico disponível.");
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        doc.setFontSize(14);
+        doc.text("📄 Receita Médica", 20, 20);
+        doc.setFontSize(12);
+        doc.text(`📅 Data: ${ultimaReceita.data}`, 20, 30);
+        doc.text(`👤 Paciente: ${ultimaReceita.paciente}`, 20, 40);
+        doc.text(`🩺 Médico: ${ultimaReceita.medico}`, 20, 50);
+        doc.text("📋 Diagnóstico:", 20, 65);
+        doc.text(doc.splitTextToSize(ultimaReceita.diagnostico, 170), 20, 75);
+        doc.text("💊 Receita:", 20, 100);
+        doc.text(doc.splitTextToSize(ultimaReceita.receita, 170), 20, 110);
+
+        doc.save(`Receita_${ultimaReceita.paciente}.pdf`);
+      });
+    </script>
+  </body>
+</html>

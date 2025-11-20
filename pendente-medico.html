@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Solicitações - Médico</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f4f4;
+        padding: 30px;
+      }
+      .container {
+        background: white;
+        padding: 20px;
+        max-width: 800px;
+        margin: auto;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #ccc;
+      }
+      .consulta {
+        padding: 15px;
+        background: #f9f9f9;
+        border-left: 4px solid #007bff;
+        margin-bottom: 15px;
+      }
+      .consulta p {
+        margin: 5px 0;
+      }
+      .btn {
+        padding: 8px 12px;
+        margin-top: 10px;
+        margin-right: 10px;
+        border: none;
+        border-radius: 5px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      .btn-disponivel {
+        background-color: #28a745;
+        color: white;
+      }
+      .btn-ocupado {
+        background-color: #dc3545;
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>Consultas para Responder</h2>
+      <div id="listaConsultas"></div>
+    </div>
+
+    <script>
+      const usuario = JSON.parse(localStorage.getItem("usuarioLogado"));
+      if (!usuario || usuario.tipo !== "medico") {
+        alert("Acesso restrito.");
+        window.location.href = "Login.html";
+      }
+
+      let consultas = JSON.parse(localStorage.getItem("consultas")) || [];
+      const lista = document.getElementById("listaConsultas");
+
+      function renderizar() {
+        lista.innerHTML = "";
+
+        const pendentes = consultas.filter(
+          (c) => c.status === "aguardando" && c.medico === usuario.nome
+        );
+
+        if (pendentes.length === 0) {
+          lista.innerHTML = "<p>Nenhuma consulta pendente no momento.</p>";
+          return;
+        }
+
+        pendentes.forEach((c) => {
+          const div = document.createElement("div");
+          div.className = "consulta";
+          div.innerHTML = `
+          <p><strong>Paciente:</strong> ${c.paciente}</p>
+          <p><strong>Data:</strong> ${c.data}</p>
+          <p><strong>Hora:</strong> ${c.hora}</p>
+        `;
+
+          const btnDisp = document.createElement("button");
+          btnDisp.className = "btn btn-disponivel";
+          btnDisp.textContent = "Disponível";
+          btnDisp.onclick = () => responder(c, "respondido");
+
+          const btnOcupado = document.createElement("button");
+          btnOcupado.className = "btn btn-ocupado";
+          btnOcupado.textContent = "Ocupado";
+          btnOcupado.onclick = () => responder(c, "respondido");
+
+          div.appendChild(btnDisp);
+          div.appendChild(btnOcupado);
+          lista.appendChild(div);
+        });
+      }
+
+      function responder(consulta, status) {
+        const idx = consultas.findIndex(
+          (c) =>
+            c.paciente === consulta.paciente &&
+            c.medico === consulta.medico &&
+            c.data === consulta.data &&
+            c.hora === consulta.hora &&
+            c.status === "aguardando"
+        );
+
+        if (idx !== -1) {
+          consultas[idx].status = "respondido";
+          localStorage.setItem("consultas", JSON.stringify(consultas));
+          renderizar();
+        }
+      }
+
+      renderizar();
+    </script>
+  </body>
+</html>

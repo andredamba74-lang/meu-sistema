@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Login - Sistema Hospitalar</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #eef4f7;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+
+      .login-container {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #ccc;
+        width: 90%;
+        max-width: 400px;
+      }
+
+      h2 {
+        text-align: center;
+      }
+
+      input,
+      button {
+        width: 100%;
+        margin: 10px 0;
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+      }
+
+      button {
+        background: #007bff;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #0056b3;
+      }
+
+      .mensagem {
+        color: red;
+        text-align: center;
+      }
+
+      .link {
+        text-align: center;
+        margin-top: 10px;
+      }
+
+      .link a {
+        color: #007bff;
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login-container">
+      <h2>Login do Sistema</h2>
+      <form id="loginForm">
+        <input type="text" id="usuario" placeholder="Usuário" required />
+        <input type="password" id="senha" placeholder="Senha" required />
+        <button type="submit">Entrar</button>
+        <p class="mensagem" id="erroLogin"></p>
+      </form>
+      <div class="link">
+        <a href="Criar.html">Criar Conta (Paciente)</a>
+      </div>
+    </div>
+
+    <script>
+      const usuariosSalvos = JSON.parse(localStorage.getItem("usuarios")) || [];
+
+      const adminExiste = usuariosSalvos.some(
+        (u) => u.nome === "administrador"
+      );
+      const funcionarioExiste = usuariosSalvos.some(
+        (u) => u.nome === "funcionario"
+      );
+
+      if (!adminExiste) {
+        usuariosSalvos.push({
+          nome: "admin",
+          senha: "admin123",
+          tipo: "admin",
+        });
+      }
+
+      if (!funcionarioExiste) {
+        usuariosSalvos.push({
+          nome: "funcionario",
+          senha: "funcionario123",
+          tipo: "funcionario",
+        });
+      }
+
+      localStorage.setItem("usuarios", JSON.stringify(usuariosSalvos));
+    </script>
+
+    <script>
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          const nome = document.getElementById("usuario").value.trim();
+          const senha = document.getElementById("senha").value;
+          const erro = document.getElementById("erroLogin");
+
+          const usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+          const usuario = usuarios.find(
+            (u) => u.nome === nome && u.senha === senha
+          );
+
+          if (usuario) {
+            localStorage.setItem("usuarioLogado", JSON.stringify(usuario));
+
+            switch (usuario.tipo) {
+              case "admin":
+                window.location.href = "Historico.html";
+                break;
+              case "paciente":
+                window.location.href = "dashboard-paciente.html";
+                break;
+              case "medico":
+                window.location.href = "dashboard-medico.html";
+                break;
+              case "funcionario":
+                window.location.href = "dashboard-funcionario.html";
+                break;
+              default:
+                erro.textContent = "Tipo de usuário desconhecido.";
+            }
+          } else {
+            erro.textContent = "Usuário ou senha incorretos.";
+          }
+        });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Cadastrar Médico</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f0f2f5;
+        padding: 30px;
+      }
+      .container {
+        background: white;
+        padding: 25px;
+        max-width: 600px;
+        margin: auto;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #ccc;
+      }
+      input,
+      button {
+        width: 100%;
+        margin-top: 10px;
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+      }
+      button {
+        background-color: #007bff;
+        color: white;
+        font-weight: bold;
+      }
+      .mensagem {
+        text-align: center;
+        margin-top: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>Cadastrar Médico</h2>
+      <form id="formCadastro">
+        <input
+          type="text"
+          id="usuario"
+          placeholder="Nome de Usuário"
+          required
+        />
+        <input type="password" id="senha" placeholder="Senha" required />
+        <input
+          type="text"
+          id="especialidade"
+          placeholder="Especialidade"
+          required
+        />
+        <button type="submit">Cadastrar Médico</button>
+        <p class="mensagem" id="mensagem"></p>
+      </form>
+    </div>
+
+    <script>
+      const usuario = JSON.parse(localStorage.getItem("usuarioLogado"));
+      if (!usuario || usuario.tipo !== "funcionario") {
+        alert("Acesso restrito.");
+        window.location.href = "Login.html";
+      }
+
+      document
+        .getElementById("formCadastro")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          const nomeUsuario = document.getElementById("usuario").value.trim();
+          const senha = document.getElementById("senha").value;
+          const especialidade = document
+            .getElementById("especialidade")
+            .value.trim();
+          const mensagem = document.getElementById("mensagem");
+
+          const usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+          if (usuarios.find((u) => u.nome === nomeUsuario)) {
+            mensagem.style.color = "red";
+            mensagem.textContent = "Nome de usuário já existe.";
+            return;
+          }
+
+          usuarios.push({ nome: nomeUsuario, senha, tipo: "medico" });
+          localStorage.setItem("usuarios", JSON.stringify(usuarios));
+
+          const medicos =
+            JSON.parse(localStorage.getItem("medicosDisponiveis")) || [];
+          medicos.push({ nome: nomeUsuario, especialidade });
+          localStorage.setItem("medicosDisponiveis", JSON.stringify(medicos));
+
+          mensagem.style.color = "green";
+          mensagem.textContent = "Médico cadastrado com sucesso!";
+          this.reset();
+        });
+    </script>
+  </body>
+</html>

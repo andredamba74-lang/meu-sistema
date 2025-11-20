@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Dashboard - Médico</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f4f4;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0;
+      }
+
+      .dashboard-container {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #ccc;
+        width: 90%;
+        max-width: 500px;
+      }
+
+      h1 {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      button {
+        width: 100%;
+        padding: 10px;
+        margin: 10px 0;
+        border: none;
+        border-radius: 5px;
+        background: #28a745;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #218838;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <h1 id="titulo"></h1>
+      <button onclick="window.location.href='pendente-medico.html'">
+        Responder Solicitações
+      </button>
+      <button onclick="window.location.href='Registro.html'">
+        Registrar Diagnóstico
+      </button>
+      <button onclick="logout()">Sair</button>
+    </div>
+
+    <script>
+      const usuario = JSON.parse(localStorage.getItem("usuarioLogado"));
+      if (!usuario || usuario.tipo !== "medico") {
+        alert("Acesso restrito. Faça login como médico.");
+        window.location.href = "Login.html";
+      }
+
+      document.getElementById(
+        "titulo"
+      ).textContent = `Bem-vindo, ${usuario.nome}`;
+
+      function logout() {
+        localStorage.removeItem("usuarioLogado");
+        window.location.href = "Login.html";
+      }
+    </script>
+  </body>
+</html>

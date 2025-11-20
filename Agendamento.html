@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Agendar Consulta</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #eef4f7;
+        padding: 40px;
+      }
+
+      .container {
+        background: white;
+        max-width: 500px;
+        margin: auto;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #ccc;
+      }
+
+      h2 {
+        text-align: center;
+      }
+
+      label,
+      input,
+      select,
+      button {
+        display: block;
+        width: 100%;
+        margin-top: 10px;
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+      }
+
+      button {
+        background-color: #007bff;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        border: none;
+      }
+
+      button:hover {
+        background-color: #0056b3;
+      }
+
+      .mensagem {
+        margin-top: 15px;
+        text-align: center;
+        color: green;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>Agendar Consulta</h2>
+      <form id="formAgendamento">
+        <label for="paciente">Nome do Paciente</label>
+        <input type="text" id="paciente" required />
+
+        <label for="especialidade">Selecionar Especialidade</label>
+        <select id="especialidade" required>
+          <option value="">-- Escolha uma especialidade --</option>
+        </select>
+
+        <label for="medico">Selecionar Médico</label>
+        <select id="medico" required>
+          <option value="">-- Escolha um médico --</option>
+        </select>
+
+        <label for="data">Data</label>
+        <input type="date" id="data" required />
+
+        <label for="hora">Hora</label>
+        <input type="time" id="hora" required />
+
+        <button type="submit">Confirmar Agendamento</button>
+        <p class="mensagem" id="mensagem"></p>
+      </form>
+    </div>
+
+    <script>
+      const usuario = JSON.parse(localStorage.getItem("usuarioLogado"));
+      if (
+        !usuario ||
+        !["paciente", "funcionario", "medico"].includes(usuario.tipo)
+      ) {
+        alert("Acesso negado.");
+        window.location.href = "Login.html";
+      }
+
+      const medicos =
+        JSON.parse(localStorage.getItem("medicosDisponiveis")) || [];
+
+      const inputPaciente = document.getElementById("paciente");
+      const selectEspecialidade = document.getElementById("especialidade");
+      const selectMedico = document.getElementById("medico");
+
+      if (usuario.tipo === "paciente") {
+        inputPaciente.value = usuario.nome;
+        inputPaciente.readOnly = true;
+      }
+
+      const especialidadesUnicas = [
+        ...new Set(medicos.map((m) => m.especialidade)),
+      ];
+      especialidadesUnicas.forEach((especialidade) => {
+        const option = document.createElement("option");
+        option.value = especialidade;
+        option.textContent = especialidade;
+        selectEspecialidade.appendChild(option);
+      });
+
+      selectEspecialidade.addEventListener("change", () => {
+        const filtro = selectEspecialidade.value;
+        selectMedico.innerHTML =
+          '<option value="">-- Escolha um médico --</option>';
+
+        const filtrados = medicos.filter((m) => m.especialidade === filtro);
+        filtrados.forEach((m) => {
+          const option = document.createElement("option");
+          option.value = m.nome;
+          option.textContent = `${m.nome} — ${m.especialidade}`;
+          selectMedico.appendChild(option);
+        });
+      });
+
+      document
+        .getElementById("formAgendamento")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          const agendamento = {
+            paciente: inputPaciente.value.trim(),
+            medico: selectMedico.value,
+            especialidade: selectEspecialidade.value,
+            data: document.getElementById("data").value,
+            hora: document.getElementById("hora").value,
+            status: "pendente",
+          };
+
+          const lista = JSON.parse(localStorage.getItem("consultas")) || [];
+          lista.push(agendamento);
+          localStorage.setItem("consultas", JSON.stringify(lista));
+
+          document.getElementById("mensagem").textContent =
+            "Consulta solicitada! Aguardando confirmação.";
+          this.reset();
+          selectMedico.innerHTML =
+            '<option value="">-- Escolha um médico --</option>';
+        });
+    </script>
+  </body>
+</html>
